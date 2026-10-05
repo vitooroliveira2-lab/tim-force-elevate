@@ -17,8 +17,8 @@ type Kind = "prospeccao" | "pos_venda";
 type Outcome = "vendido" | "sem_interesse" | "visita_agendada";
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome do cliente").max(100),
-  phone: z.string().replace(/\D/g, "").pipe(z.string().min(10, "Informe um telefone válido").max(11)),
-  cpf: z.string().replace(/\D/g, "").pipe(z.string().length(11, "O CPF deve ter 11 dígitos")),
+  phone: z.string().transform((v) => v.replace(/\D/g, "")).pipe(z.string().min(10, "Informe um telefone válido").max(11)),
+  cpf: z.string().transform((v) => v.replace(/\D/g, "")).pipe(z.string().length(11, "O CPF deve ter 11 dígitos")),
   product: z.string().trim().min(2, "Informe o produto ofertado").max(120),
   outcome: z.enum(["vendido", "sem_interesse", "visita_agendada"]),
 });
@@ -78,6 +78,15 @@ export function SellerRegister() {
       if (kind === "prospeccao") {
         const { error } = await supabase.from("leads").insert({ customer_id: customerId, seller_id: sellerId, interest: result.data.product, status: fields.status, origin: "presencial" });
         if (error) throw error;
+      } else {
+        const { data: pending, error } = await supabase.from("follow_ups").select("id").eq("customer_id", customerId).eq("seller_id", sellerId).eq("done", false).order("due_at").limit(1);
+        if (error) throw error;
+        if (pending?.[0]) {
+          const { error: updateError } = await supabase.from("follow_ups").update({ done: true }).eq("id", pending[0].id);
+          if (updateError) throw updateError;
+        }
+        const { error: followError } = await supabase.from("activities").insert({ customer_id: customerId, seller_id: sellerId, type: "follow_up", result: outcome, notes: result.data.product });
+        if (followError) throw followError;
       }
       if (outcome === "visita_agendada") {
         const { error } = await supabase.from("follow_ups").insert({ customer_id: customerId, seller_id: sellerId, due_at: new Date(visitAt).toISOString(), notes: `Visita agendada · ${result.data.product}` });

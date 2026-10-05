@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { CheckCircle2, Circle } from "lucide-react";
 import { useMissionCounts, useMissions } from "@/lib/queries";
-import { Bar, Card } from "@/components/kit";
+import { Bar } from "@/components/kit";
 import { celebrate } from "@/lib/fx";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +9,8 @@ export function Missions({ sellerId, compact }: { sellerId?: string; compact?: b
   const { data: missions } = useMissions();
   const { data: counts } = useMissionCounts(sellerId);
   const list = (missions ?? []).map((m) => {
-    const done = counts?.[m.frequency]?.[m.type] ?? 0;
+    const frequency = m.frequency === "weekly" || m.frequency === "monthly" ? m.frequency : "daily";
+    const done = counts?.[frequency]?.[m.type] ?? 0;
     return { ...m, done, pct: Math.min(100, (done / m.target) * 100), complete: done >= m.target };
   });
   const daily = list.filter((m) => m.frequency === "daily");

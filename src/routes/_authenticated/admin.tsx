@@ -154,18 +154,41 @@ function ScoringTab() {
 function MissionsTab() {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["admin-missions"], queryFn: async () => (await supabase.from("missions").select("*").order("points", { ascending: false })).data ?? [] });
-  async function upd(id: string, patch: any) { await supabase.from("missions").update(patch).eq("id", id); qc.invalidateQueries(); }
+  const [label, setLabel] = useState("");
+  const [type, setType] = useState("prospeccao");
+  const [frequency, setFrequency] = useState("daily");
+  const [target, setTarget] = useState("1");
+  const [points, setPoints] = useState("20");
+  async function upd(id: string, patch: any) { const { error } = await supabase.from("missions").update(patch).eq("id", id); if (error) toast.error(error.message); else qc.invalidateQueries(); }
+  async function add() {
+    if (!label.trim() || Number(target) < 1 || Number(points) < 0) return toast.error("Informe missão, meta e pontos válidos");
+    const { error } = await supabase.from("missions").insert({ label: label.trim(), type, frequency, target: Number(target), points: Number(points) });
+    if (error) return toast.error(error.message);
+    setLabel(""); toast.success("Missão criada"); qc.invalidateQueries();
+  }
   return (
     <div className="max-w-2xl space-y-2">
+      <Card className="space-y-2">
+        <p className="font-bold">Criar missão</p>
+        <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Descrição da missão" aria-label="Descrição da missão" />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Select value={type} onValueChange={setType}><SelectTrigger aria-label="Atividade"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(ACTIVITY_TYPES).map(([key, value]) => <SelectItem key={key} value={key}>{value.emoji} {value.label}</SelectItem>)}</SelectContent></Select>
+          <Select value={frequency} onValueChange={setFrequency}><SelectTrigger aria-label="Período"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="daily">Diária</SelectItem><SelectItem value="weekly">Semanal</SelectItem><SelectItem value="monthly">Mensal</SelectItem></SelectContent></Select>
+          <Input type="number" min="1" value={target} onChange={(e) => setTarget(e.target.value)} aria-label="Meta" />
+          <Input type="number" min="0" value={points} onChange={(e) => setPoints(e.target.value)} aria-label="Pontos" />
+        </div>
+        <Button onClick={add}>Adicionar missão</Button>
+      </Card>
       {(data ?? []).map((m) => (
-        <Card key={m.id} className="grid grid-cols-[minmax(0,1fr)_70px_70px_auto] items-center gap-2 p-3">
+        <Card key={m.id} className="grid grid-cols-2 items-center gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_110px_70px_70px_auto]">
           <Input defaultValue={m.label} onBlur={(e) => upd(m.id, { label: e.target.value })} className="h-9" />
+          <Select value={m.frequency} onValueChange={(v) => upd(m.id, { frequency: v })}><SelectTrigger aria-label="Período da missão"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="daily">Diária</SelectItem><SelectItem value="weekly">Semanal</SelectItem><SelectItem value="monthly">Mensal</SelectItem></SelectContent></Select>
           <Input defaultValue={String(m.target)} onBlur={(e) => upd(m.id, { target: Number(e.target.value) })} className="h-9" title="Meta" />
           <Input defaultValue={String(m.points)} onBlur={(e) => upd(m.id, { points: Number(e.target.value) })} className="h-9" title="Pontos" />
           <Switch checked={m.active} onCheckedChange={(v) => upd(m.id, { active: v })} />
         </Card>
       ))}
-      <p className="text-xs text-muted-foreground">Colunas: descrição · meta diária · pontos · ativa</p>
+      <p className="text-xs text-muted-foreground">Colunas: descrição · período · meta · pontos · ativa</p>
     </div>
   );
 }

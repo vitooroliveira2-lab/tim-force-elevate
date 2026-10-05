@@ -45,7 +45,7 @@ function AuthPage() {
       setBusy(false);
       if (error) return toast.error(error.message);
       if (data.session) navigate({ to: "/inicio" });
-      else { toast.success("Conta criada! Confirme pelo link enviado ao seu e-mail."); setMode("in"); }
+       else { toast.success("Conta criada! Entre com seu e-mail e senha."); setMode("in"); }
     }
   }
 
