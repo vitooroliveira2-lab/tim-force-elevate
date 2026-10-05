@@ -289,6 +289,7 @@ export type Database = {
         Row: {
           birth_date: string | null
           city: string | null
+          cpf: string | null
           created_at: string
           id: string
           interest: string | null
@@ -305,6 +306,7 @@ export type Database = {
         Insert: {
           birth_date?: string | null
           city?: string | null
+          cpf?: string | null
           created_at?: string
           id?: string
           interest?: string | null
@@ -321,6 +323,7 @@ export type Database = {
         Update: {
           birth_date?: string | null
           city?: string | null
+          cpf?: string | null
           created_at?: string
           id?: string
           interest?: string | null
@@ -580,6 +583,7 @@ export type Database = {
       missions: {
         Row: {
           active: boolean
+          frequency: string
           id: string
           label: string
           points: number
@@ -589,6 +593,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          frequency?: string
           id?: string
           label: string
           points?: number
@@ -598,6 +603,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          frequency?: string
           id?: string
           label?: string
           points?: number

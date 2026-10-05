@@ -55,6 +55,29 @@ export function useTodayCounts(sellerId?: string) {
   });
 }
 
+export function useMissionCounts(sellerId?: string) {
+  return useQuery({
+    queryKey: ["mission-counts", sellerId],
+    enabled: !!sellerId,
+    queryFn: async () => {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const week = new Date(today); week.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+      const month = new Date(now.getFullYear(), now.getMonth(), 1);
+      const { data, error } = await supabase.from("activities").select("type, created_at").eq("seller_id", sellerId ?? "").gte("created_at", month < week ? month.toISOString() : week.toISOString()).order("created_at", { ascending: false }).limit(5000);
+      if (error) throw error;
+      const counts: Record<"daily" | "weekly" | "monthly", Record<string, number>> = { daily: {}, weekly: {}, monthly: {} };
+      for (const activity of data ?? []) {
+        const time = new Date(activity.created_at);
+        if (time >= month) counts.monthly[activity.type] = (counts.monthly[activity.type] ?? 0) + 1;
+        if (time >= week) counts.weekly[activity.type] = (counts.weekly[activity.type] ?? 0) + 1;
+        if (time >= today) counts.daily[activity.type] = (counts.daily[activity.type] ?? 0) + 1;
+      }
+      return counts;
+    },
+  });
+}
+
 export function useMissions() {
   return useQuery({
     queryKey: ["missions"],
