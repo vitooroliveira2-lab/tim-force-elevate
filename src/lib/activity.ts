@@ -36,6 +36,6 @@ export async function recordActivity(
       toast.success(`LEVEL UP! Você agora é ${levelFor(after).level.emoji} ${levelFor(after).level.name}`);
     }, 1200);
   }
-  qc.invalidateQueries();
+   qc.invalidateQueries();
   return true;
 }

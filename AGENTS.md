@@ -15,3 +15,5 @@
 - Cross-seller aggregates (ranking, challenge progress) go through security-definer RPCs (`team_ranking`, `challenge_progress`). Why: sellers can't read other sellers' raw rows.
 - Roles live in `user_roles`; manager-like roles are checked via `is_manager()`. Why: avoids privilege escalation.
 - All app screens live under `src/routes/_authenticated/` wrapped by `AppShell`; quick-action dialogs come from `ActionsProvider` (`useActions`). Why: one place for nav and activity logging.
+- Mission periods are stored on `missions.frequency` and progress is counted from seller activities in calendar day/week/month windows. Why: keeps progress aligned with the mission's displayed period.
+- Customer CPF is optional and stored only on RLS-protected `customers` rows, never on activity logs. Why: keep sensitive identity data scoped to the customer's owner.
