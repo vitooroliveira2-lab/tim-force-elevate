@@ -15,6 +15,13 @@
       "when": 1791177054667,
       "tag": "0001_ranking_rolling_month",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791178452535,
+      "tag": "0002_mission_periods_customer_cpf",
+      "breakpoints": true
     }
   ]
 }
