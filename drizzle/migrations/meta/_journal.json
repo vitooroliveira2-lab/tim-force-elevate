@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1791177023265,
+      "tag": "0000_tim_force_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791177054667,
+      "tag": "0001_ranking_rolling_month",
+      "breakpoints": true
+    }
+  ]
+}

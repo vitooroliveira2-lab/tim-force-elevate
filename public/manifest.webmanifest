@@ -1,0 +1,10 @@
+{
+  "name": "TIM FORCE",
+  "short_name": "TIM FORCE",
+  "description": "Prospecção que vira resultado.",
+  "start_url": "/inicio",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0033A0",
+  "icons": [{ "src": "/favicon.png", "sizes": "64x64", "type": "image/png" }]
+}
