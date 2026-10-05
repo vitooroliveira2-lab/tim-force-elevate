@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- Data access uses the browser Supabase client with RLS (no server functions); store/seller scoping comes from `current_store_id()`/`current_seller_id()` column defaults and policies. Why: keeps permissions enforced in the database for every role.
+- Points are awarded only by the `award_points` trigger on `activities` using `scoring_rules`; the client never writes `points`. Why: prevents point tampering.
+- Cross-seller aggregates (ranking, challenge progress) go through security-definer RPCs (`team_ranking`, `challenge_progress`). Why: sellers can't read other sellers' raw rows.
+- Roles live in `user_roles`; manager-like roles are checked via `is_manager()`. Why: avoids privilege escalation.
+- All app screens live under `src/routes/_authenticated/` wrapped by `AppShell`; quick-action dialogs come from `ActionsProvider` (`useActions`). Why: one place for nav and activity logging.
