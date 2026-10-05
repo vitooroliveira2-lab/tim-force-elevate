@@ -87,6 +87,12 @@ export function SellerRegister() {
           const { error: updateError } = await supabase.from("follow_ups").update({ done: true }).eq("id", pending[0].id);
           if (updateError) throw updateError;
         }
+        const { data: afterPending, error: afterLookupError } = await supabase.from("after_sales").select("id").eq("customer_id", customerId).eq("seller_id", sellerId).is("done_at", null).order("due_at").limit(1);
+        if (afterLookupError) throw afterLookupError;
+        if (afterPending?.[0]) {
+          const { error: afterUpdateError } = await supabase.from("after_sales").update({ done_at: new Date().toISOString(), outcome, notes: result.data.product }).eq("id", afterPending[0].id);
+          if (afterUpdateError) throw afterUpdateError;
+        }
         if (!await recordActivity(qc, sellerId, { customer_id: customerId, type: "follow_up", result: outcome, notes: result.data.product })) throw new Error("Não foi possível registrar o follow-up");
       }
       if (outcome === "visita_agendada") {
