@@ -7,6 +7,33 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  vite: {
+    // Pre-bundle app deps up front so the dev server doesn't re-optimize mid-load
+    // (which invalidates in-flight modules → "Importing a module script failed").
+    optimizeDeps: {
+      include: [
+        "@supabase/supabase-js",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-select",
+        "@radix-ui/react-label",
+        "@radix-ui/react-slot",
+        "@radix-ui/react-progress",
+        "@radix-ui/react-tabs",
+        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-popover",
+        "@radix-ui/react-tooltip",
+        "@radix-ui/react-switch",
+        "@radix-ui/react-avatar",
+        "canvas-confetti",
+        "recharts",
+        "lucide-react",
+        "sonner",
+        "clsx",
+        "tailwind-merge",
+        "class-variance-authority",
+      ],
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
