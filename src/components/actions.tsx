@@ -110,15 +110,15 @@ function LeadForm({ onDone }: { onDone: () => void }) {
     const { data: c, error } = await supabase.from("customers").insert({
       name: f.name.trim(), phone: f.phone || null, whatsapp: f.whatsapp || f.phone || null, city: f.city || null,
       interest: f.interest, status: f.status, next_contact: next, last_contact: new Date().toISOString(), notes: f.notes || null,
-      seller_id: sellerId ?? undefined,
+      seller_id: sellerId ?? null,
     }).select("id").single();
     if (error || !c) { setBusy(false); return toast.error(error?.message ?? "Erro"); }
     const { data: lead } = await supabase.from("leads").insert({
       customer_id: c.id, origin: f.origin, interest: f.interest, status: f.status, value: Number(f.value) || 0, next_contact: next, notes: f.notes || null,
-      seller_id: sellerId ?? undefined,
+      seller_id: sellerId ?? null,
     }).select("id").single();
-    if (next) await supabase.from("follow_ups").insert({ customer_id: c.id, lead_id: lead?.id, due_at: next, seller_id: sellerId ?? undefined });
-    await recordActivity(qc, sellerId, { type: "prospeccao", customer_id: c.id, lead_id: lead?.id, channel: f.origin, result: f.status });
+    if (next) await supabase.from("follow_ups").insert({ customer_id: c.id, lead_id: lead?.id ?? null, due_at: next, seller_id: sellerId ?? null });
+    await recordActivity(qc, sellerId, { type: "prospeccao", customer_id: c.id, lead_id: lead?.id ?? null, channel: f.origin, result: f.status });
     setBusy(false);
     onDone();
   }
@@ -162,9 +162,9 @@ function QuickForm({ onDone }: { onDone: () => void }) {
     setBusy(true);
     let customerId: string | null = null;
     if (name.trim()) {
-      const { data } = await supabase.from("customers").insert({ name: name.trim(), interest, status: result, last_contact: new Date().toISOString(), seller_id: sellerId ?? undefined }).select("id").single();
+      const { data } = await supabase.from("customers").insert({ name: name.trim(), interest, status: result, last_contact: new Date().toISOString(), seller_id: sellerId ?? null }).select("id").single();
       customerId = data?.id ?? null;
-      if (customerId) await supabase.from("leads").insert({ customer_id: customerId, origin: channel, interest, status: result, seller_id: sellerId ?? undefined });
+      if (customerId) await supabase.from("leads").insert({ customer_id: customerId, origin: channel, interest, status: result, seller_id: sellerId ?? null });
     }
     const type = channel === "cliente_antigo" ? "recuperacao" : channel === "indicacao" ? "indicacao" : "prospeccao";
     await recordActivity(qc, sellerId, { type, customer_id: customerId, channel, result });
@@ -210,7 +210,7 @@ function FollowUpForm({ onDone, preset }: { onDone: () => void; preset: Preset }
     if (!customer) return toast.error("Escolha o cliente");
     setBusy(true);
     await supabase.from("follow_ups").update({ done: true }).eq("customer_id", customer).eq("done", false);
-    if (next) await supabase.from("follow_ups").insert({ customer_id: customer, due_at: new Date(next).toISOString(), seller_id: sellerId ?? undefined });
+    if (next) await supabase.from("follow_ups").insert({ customer_id: customer, due_at: new Date(next).toISOString(), seller_id: sellerId ?? null });
     await supabase.from("customers").update({ last_contact: new Date().toISOString(), next_contact: next ? new Date(next).toISOString() : null }).eq("id", customer);
     await recordActivity(qc, sellerId, { type: "follow_up", customer_id: customer, channel, notes });
     setBusy(false);
@@ -243,10 +243,10 @@ function SaleForm({ onDone, preset }: { onDone: () => void; preset: Preset }) {
   async function submit() {
     if (!customer || !product || !amount) return toast.error("Preencha cliente, produto e valor");
     setBusy(true);
-    const { data: sale, error } = await supabase.from("sales").insert({ customer_id: customer, category, product, amount: Number(amount), from_prospection: fromP === "sim", seller_id: sellerId ?? undefined }).select("id").single();
+    const { data: sale, error } = await supabase.from("sales").insert({ customer_id: customer, category, product, amount: Number(amount), from_prospection: fromP === "sim", seller_id: sellerId ?? null }).select("id").single();
     if (error) { setBusy(false); return toast.error(error.message); }
     const due = new Date(); due.setDate(due.getDate() + 7);
-    await supabase.from("after_sales").insert({ customer_id: customer, sale_id: sale.id, due_at: due.toISOString(), seller_id: sellerId ?? undefined });
+    await supabase.from("after_sales").insert({ customer_id: customer, sale_id: sale.id, due_at: due.toISOString(), seller_id: sellerId ?? null });
     await supabase.from("customers").update({ status: "venda_realizada", last_contact: new Date().toISOString() }).eq("id", customer);
     await supabase.from("leads").update({ status: "venda_realizada" }).eq("customer_id", customer);
     await recordActivity(qc, sellerId, { type: "venda", customer_id: customer, result: product });
@@ -280,11 +280,11 @@ function AfterSaleForm({ onDone, preset }: { onDone: () => void; preset: Preset 
     if (!customer) return toast.error("Escolha o cliente");
     setBusy(true);
     if (preset.afterSaleId) await supabase.from("after_sales").update({ done_at: new Date().toISOString(), outcome, notes }).eq("id", preset.afterSaleId);
-    else await supabase.from("after_sales").insert({ customer_id: customer, done_at: new Date().toISOString(), outcome, notes, seller_id: sellerId ?? undefined });
+    else await supabase.from("after_sales").insert({ customer_id: customer, done_at: new Date().toISOString(), outcome, notes, seller_id: sellerId ?? null });
     await recordActivity(qc, sellerId, { type: "pos_venda", customer_id: customer, result: outcome, notes });
     if (outcome === "indicacao") await recordActivity(qc, sellerId, { type: "indicacao", customer_id: customer });
     if (newOpp) {
-      await supabase.from("leads").insert({ customer_id: customer, origin: "cliente_antigo", interest: outcome === "interesse_acessorio" ? "acessorios" : "outro", status: "interessado", notes: "Gerada no pós-venda", seller_id: sellerId ?? undefined });
+      await supabase.from("leads").insert({ customer_id: customer, origin: "cliente_antigo", interest: outcome === "interesse_acessorio" ? "acessorios" : "outro", status: "interessado", notes: "Gerada no pós-venda", seller_id: sellerId ?? null });
       toast.success("Nova oportunidade criada no funil!");
     }
     setBusy(false);

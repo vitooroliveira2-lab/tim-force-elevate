@@ -21,7 +21,7 @@ export async function recordActivity(
 ) {
   const sid = input.seller_id ?? sellerId;
   const before = sid ? await totalPoints(sid) : 0;
-  const { error } = await supabase.from("activities").insert({ ...input, seller_id: sid ?? undefined });
+  const { error } = await supabase.from("activities").insert({ ...input, seller_id: sid ?? null });
   if (error) {
     toast.error("Não foi possível registrar: " + error.message);
     return false;
