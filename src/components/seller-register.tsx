@@ -50,8 +50,9 @@ export function SellerRegister() {
   const [cpf, setCpf] = useState("");
   const [product, setProduct] = useState("");
   const [visitAt, setVisitAt] = useState("");
+  const [amount, setAmount] = useState("");
 
-  const close = () => { setKind(null); setOutcome(null); setReaction(null); setName(""); setPhone(""); setCpf(""); setProduct(""); setVisitAt(""); };
+  const close = () => { setKind(null); setOutcome(null); setReaction(null); setName(""); setPhone(""); setCpf(""); setProduct(""); setVisitAt(""); setAmount(""); };
   const selectOutcome = (next: Outcome) => {
     setOutcome(next); setReaction(next);
     window.setTimeout(() => setReaction(null), 1250);
@@ -63,6 +64,7 @@ export function SellerRegister() {
     if (!result.success) return toast.error(result.error.issues[0]?.message ?? "Confira os campos");
     if (!validCpf(result.data.cpf)) return toast.error("Informe um CPF válido");
     if (outcome === "visita_agendada" && (!visitAt || new Date(visitAt) <= new Date())) return toast.error("Escolha uma data futura para a visita");
+    if (outcome === "vendido" && (!Number.isFinite(Number(amount.replace(",", "."))) || Number(amount.replace(",", ".")) <= 0)) return toast.error("Informe o valor da venda");
     const sellerId = me?.seller?.id;
     if (!sellerId || !kind) return toast.error("Aguarde o carregamento da sua conta");
     setBusy(true);
@@ -85,15 +87,14 @@ export function SellerRegister() {
           const { error: updateError } = await supabase.from("follow_ups").update({ done: true }).eq("id", pending[0].id);
           if (updateError) throw updateError;
         }
-        const { error: followError } = await supabase.from("activities").insert({ customer_id: customerId, seller_id: sellerId, type: "follow_up", result: outcome, notes: result.data.product });
-        if (followError) throw followError;
+        if (!await recordActivity(qc, sellerId, { customer_id: customerId, type: "follow_up", result: outcome, notes: result.data.product })) throw new Error("Não foi possível registrar o follow-up");
       }
       if (outcome === "visita_agendada") {
         const { error } = await supabase.from("follow_ups").insert({ customer_id: customerId, seller_id: sellerId, due_at: new Date(visitAt).toISOString(), notes: `Visita agendada · ${result.data.product}` });
         if (error) throw error;
       }
       if (outcome === "vendido") {
-        const { data: sale, error } = await supabase.from("sales").insert({ customer_id: customerId, seller_id: sellerId, product: result.data.product, category: "outro", amount: 0, from_prospection: kind === "prospeccao" }).select("id").single();
+        const { data: sale, error } = await supabase.from("sales").insert({ customer_id: customerId, seller_id: sellerId, product: result.data.product, category: "outro", amount: Number(amount.replace(",", ".")), from_prospection: kind === "prospeccao" }).select("id").single();
         if (error || !sale) throw error ?? new Error("Venda não salva");
         const due = new Date(); due.setDate(due.getDate() + 7);
         const { error: afterError } = await supabase.from("after_sales").insert({ customer_id: customerId, seller_id: sellerId, sale_id: sale.id, due_at: due.toISOString() });
@@ -136,6 +137,7 @@ export function SellerRegister() {
             <div className="grid grid-cols-3 gap-2">{outcomes.map((option) => <Button key={option.value} type="button" variant="outline" aria-pressed={outcome === option.value} onClick={() => selectOutcome(option.value)} className={cn("h-20 flex-col gap-1 whitespace-normal border text-center text-xs", outcome === option.value && option.tone)}><option.icon className="h-5 w-5 shrink-0" />{option.label}</Button>)}</div>
           </fieldset>
           {outcome === "visita_agendada" && <div className="space-y-1"><Label htmlFor="register-visit">Data e hora da visita</Label><Input id="register-visit" type="datetime-local" value={visitAt} onChange={(e) => setVisitAt(e.target.value)} required /></div>}
+          {outcome === "vendido" && <div className="space-y-1"><Label htmlFor="register-amount">Valor da venda (R$)</Label><Input id="register-amount" type="number" inputMode="decimal" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required /></div>}
           {reaction && <div role="status" className="animate-pop text-center font-display text-lg font-bold text-primary" key={reaction}>{outcomes.find((o) => o.value === reaction)?.response}</div>}
           <Button type="submit" disabled={busy || !outcome} className="h-12 w-full font-bold">{busy ? "Salvando..." : "Salvar registro"}</Button>
         </form>
