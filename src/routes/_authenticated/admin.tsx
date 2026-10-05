@@ -76,7 +76,7 @@ function SellersTab() {
     if (error) return toast.error(error.message);
     setName(""); toast.success("Vendedor cadastrado"); qc.invalidateQueries();
   }
-  async function upd(id: string, patch: Record<string, unknown>) {
+  async function upd(id: string, patch: any) {
     const { error } = await supabase.from("sellers").update(patch).eq("id", id);
     if (error) toast.error(error.message); else qc.invalidateQueries();
   }
@@ -154,7 +154,7 @@ function ScoringTab() {
 function MissionsTab() {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["admin-missions"], queryFn: async () => (await supabase.from("missions").select("*").order("points", { ascending: false })).data ?? [] });
-  async function upd(id: string, patch: Record<string, unknown>) { await supabase.from("missions").update(patch).eq("id", id); qc.invalidateQueries(); }
+  async function upd(id: string, patch: any) { await supabase.from("missions").update(patch).eq("id", id); qc.invalidateQueries(); }
   return (
     <div className="max-w-2xl space-y-2">
       {(data ?? []).map((m) => (
