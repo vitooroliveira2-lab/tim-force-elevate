@@ -5,7 +5,7 @@ import { Card, Empty, PageHeader } from "@/components/kit";
 import { useMe } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/pos-venda")({
-  head: () => ({ meta: [{ title: "Pós-venda — TIM FORCE" }, { name: "description", content: "Clientes que precisam de contato pós-venda hoje." }] }),
+  head: () => ({ meta: [{ title: "Pós-venda — TIM FORCE" }, { name: "description", content: "Clientes que precisam de contato pós-venda hoje." }, { property: "og:title", content: "Pós-venda — TIM FORCE" }, { property: "og:description", content: "Clientes que precisam de contato pós-venda hoje." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: PosVendaPage,
 });
 

@@ -71,7 +71,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#0033A0" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { title: "TIM FORCE — Prospecção que vira resultado" },
-      { name: "description", content: "Força de vendas gamificada para lojas TIM: prospecção, pós-venda, metas e ranking." },
+      { name: "description", content: "Força de vendas gamificada para lojas TIM: prospecção, pós-venda, missões e ranking." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

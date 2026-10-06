@@ -10,8 +10,10 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
-- Data access uses the browser Supabase client with RLS (no server functions); store/seller scoping comes from `current_store_id()`/`current_seller_id()` column defaults and policies. Why: keeps permissions enforced in the database for every role.
-- Points are awarded only by the `award_points` trigger on `activities` using `scoring_rules`; the client never writes `points`. Why: prevents point tampering.
+- Business data access uses the browser Supabase client with RLS; multi-row contact registration uses the security-invoker register_contact RPC. Why: keeps role/store permissions and atomic saves in the database.
+- Ordinary activity points are awarded only by the `award_points` trigger on `activities` using `scoring_rules`; the client never writes `points`. Why: prevents point tampering.
+- Referral-sale bonuses are awarded by an activities trigger using the indication scoring rule after verifying follow-up and sale rows. Why: bonus amounts remain server-controlled and configurable.
+- All lead, quick-contact, follow-up and after-sale entry points share ContactForm. Why: fields, validation and outcomes stay consistent.
 - Cross-seller aggregates (ranking, challenge progress) go through security-definer RPCs (`team_ranking`, `challenge_progress`). Why: sellers can't read other sellers' raw rows.
 - Roles live in `user_roles`; manager-like roles are checked via `is_manager()`. Why: avoids privilege escalation.
 - All app screens live under `src/routes/_authenticated/` wrapped by `AppShell`; quick-action dialogs come from `ActionsProvider` (`useActions`). Why: one place for nav and activity logging.

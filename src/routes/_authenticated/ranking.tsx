@@ -6,7 +6,7 @@ import { sinceFor } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/ranking")({
-  head: () => ({ meta: [{ title: "Ranking da equipe — TIM FORCE" }, { name: "description", content: "Quem está na frente em pontos, prospecções e vendas." }] }),
+  head: () => ({ meta: [{ title: "Ranking da equipe — TIM FORCE" }, { name: "description", content: "Quem está na frente em pontos, prospecções e vendas." }, { property: "og:title", content: "Ranking da equipe — TIM FORCE" }, { property: "og:description", content: "Quem está na frente em pontos, prospecções e vendas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: RankingPage,
 });
 

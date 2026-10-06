@@ -9,12 +9,12 @@ import { useActions } from "@/components/actions";
 import { Card, Empty, PageHeader } from "@/components/kit";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { INTERESTS, LEAD_STATUS, ORIGINS, brl, fmtDate } from "@/lib/constants";
+import { INTERESTS, LEAD_STATUS, ORIGINS, brl, fmtDate, leadStatusLabel } from "@/lib/constants";
 import { recordActivity } from "@/lib/activity";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/prospeccao")({
-  head: () => ({ meta: [{ title: "Minha prospecção — TIM FORCE" }, { name: "description", content: "Leads, follow-ups e registro rápido de abordagens." }] }),
+  head: () => ({ meta: [{ title: "Minha prospecção — TIM FORCE" }, { name: "description", content: "Leads, follow-ups e registro rápido de abordagens." }, { property: "og:title", content: "Minha prospecção — TIM FORCE" }, { property: "og:description", content: "Leads, follow-ups e registro rápido de abordagens." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ProspeccaoPage,
 });
 
@@ -32,7 +32,7 @@ function ProspeccaoPage() {
   const shown = (leads ?? []).filter((l) => filter === "todos" || l.status === filter);
 
   async function changeStatus(lead: NonNullable<typeof leads>[number], status: string) {
-    if (status === "venda_realizada") return open("sale", { customerId: lead.customer_id ?? undefined });
+    if (status === "venda_realizada" || status === "visita_agendada") return open("followup", { customerId: lead.customer_id ?? undefined });
     await supabase.from("leads").update({ status, updated_at: new Date().toISOString() }).eq("id", lead.id);
     if (lead.customer_id) await supabase.from("customers").update({ status, last_contact: new Date().toISOString() }).eq("id", lead.customer_id);
     if (status === "primeiro_contato") await recordActivity(qc, me?.seller?.id, { type: "primeiro_contato", customer_id: lead.customer_id, lead_id: lead.id, seller_id: lead.seller_id });
@@ -73,14 +73,14 @@ function ProspeccaoPage() {
                         <Link to="/clientes/$id" params={{ id: l.customer_id }} className="truncate font-bold hover:text-primary">{l.customers?.name}</Link>
                       ) : <p className="font-bold">—</p>}
                       <p className="text-xs text-muted-foreground">
-                        {ORIGINS[l.origin ?? ""]?.emoji} {ORIGINS[l.origin ?? ""]?.label} · {INTERESTS[l.interest ?? ""] ?? l.interest} · {brl(Number(l.value))}
+                        {ORIGINS[l.origin ?? ""]?.emoji} {ORIGINS[l.origin ?? ""]?.label} · {INTERESTS[l.interest ?? ""] ?? l.interest} · 
                       </p>
                       {me?.isManager && <p className="text-xs font-semibold text-primary">{l.sellers?.name}</p>}
                     </div>
-                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", LEAD_STATUS[l.status]?.tone)}>{LEAD_STATUS[l.status]?.label}</span>
+                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", LEAD_STATUS[l.status]?.tone)}>{leadStatusLabel(l.status)}</span>
                   </div>
                   <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
-                    <Select value={l.status} onValueChange={(v) => changeStatus(l, v)}>
+                    <Select value={LEAD_STATUS[l.status] ? l.status : "interessado"} onValueChange={(v) => changeStatus(l, v)}>
                       <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
                       <SelectContent>{Object.entries(LEAD_STATUS).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}</SelectContent>
                     </Select>
@@ -96,7 +96,7 @@ function ProspeccaoPage() {
         <TabsContent value="fu">
           {(fus ?? []).length === 0 ? <Empty>Nenhum follow-up pendente. 👏</Empty> : (
             <div className="space-y-2">
-              {fus!.map((f) => {
+              {(fus ?? []).map((f) => {
                 const late = new Date(f.due_at) < new Date();
                 return (
                   <Card key={f.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3.5">

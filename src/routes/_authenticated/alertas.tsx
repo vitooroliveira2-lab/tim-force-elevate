@@ -9,7 +9,7 @@ import { fmtDate, sinceFor } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/alertas")({
-  head: () => ({ meta: [{ title: "Alertas — TIM FORCE" }, { name: "description", content: "Central de notificações da equipe." }] }),
+  head: () => ({ meta: [{ title: "Alertas — TIM FORCE" }, { name: "description", content: "Central de notificações da equipe." }, { property: "og:title", content: "Alertas — TIM FORCE" }, { property: "og:description", content: "Central de notificações da equipe." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AlertasPage,
 });
 
@@ -37,9 +37,8 @@ function AlertasPage() {
       if (idle >= 2) live.push(`⚠️ ${r.name.split(" ")[0]} está há ${idle} dias sem registrar prospecções.`);
     }
   } else if (me?.seller && ranking) {
-    const r = ranking.find((x) => x.seller_id === me.seller!.id);
-    const pos = ranking.findIndex((x) => x.seller_id === me.seller!.id) + 1;
-    if (r) live.push(`🎯 Você está em ${Math.round((r.revenue / r.monthly_goal) * 100)}% da sua meta.`);
+    const sid = me.seller.id;
+    const pos = ranking.findIndex((x) => x.seller_id === sid) + 1;
     live.push(`🏆 Você está em ${pos}º lugar no ranking.`);
   }
 
@@ -57,7 +56,7 @@ function AlertasPage() {
       </div>
       <h2 className="mb-2 font-display font-bold">Notificações</h2>
       <div className="space-y-2">
-        {(notes ?? []).map((n) => (
+        {(notes ?? []).filter((n) => !/\bmetas?\b/i.test(n.title)).map((n) => (
           <Card key={n.id} className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3.5", !n.read && "border-primary/40 bg-accent/40")}>
             <span className="text-xl">{ICONS[n.icon ?? "bell"] ?? "🔔"}</span>
             <p className="text-sm font-semibold">{n.title}</p>

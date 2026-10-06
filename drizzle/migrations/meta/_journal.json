@@ -22,6 +22,20 @@
       "when": 1791178452535,
       "tag": "0002_mission_periods_customer_cpf",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791251737696,
+      "tag": "0003_simplified_contact_registration_referral_bonus",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791251817638,
+      "tag": "0004_normalize_optional_contact_fields",
+      "breakpoints": true
     }
   ]
 }

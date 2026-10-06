@@ -10,11 +10,11 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useActions } from "@/components/actions";
-import { ACTIVITY_TYPES, INTERESTS, LEAD_STATUS, fmtDate } from "@/lib/constants";
+import { ACTIVITY_TYPES, INTERESTS, LEAD_STATUS, fmtDate, leadStatusLabel } from "@/lib/constants";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/clientes/$id")({
-  head: () => ({ meta: [{ title: "Cliente — TIM FORCE" }, { name: "description", content: "Ficha e timeline do cliente." }] }),
+  head: () => ({ meta: [{ title: "Cliente — TIM FORCE" }, { name: "description", content: "Ficha e timeline do cliente." }, { property: "og:title", content: "Cliente — TIM FORCE" }, { property: "og:description", content: "Ficha e timeline do cliente." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ClientePage,
 });
 
@@ -33,7 +33,7 @@ function ClientePage() {
   });
   const [f, setF] = useState<Record<string, string>>({});
   useEffect(() => {
-    if (c) setF({ name: c.name, phone: c.phone ?? "", whatsapp: c.whatsapp ?? "", city: c.city ?? "", birth_date: c.birth_date ?? "", interest: c.interest ?? "outro", status: c.status, notes: c.notes ?? "", next_contact: c.next_contact ? c.next_contact.slice(0, 16) : "" });
+    if (c) setF({ name: c.name, phone: c.phone ?? "", whatsapp: c.whatsapp ?? "", city: c.city ?? "", birth_date: c.birth_date ?? "", interest: c.interest ?? "outro", status: LEAD_STATUS[c.status] ? c.status : "interessado", notes: c.notes ?? "", next_contact: c.next_contact ? c.next_contact.slice(0, 16) : "" });
   }, [c]);
 
   if (!c) return <div className="h-64 animate-pulse rounded-3xl bg-muted" />;
@@ -76,10 +76,7 @@ function ClientePage() {
             <F l="WhatsApp"><Input value={f.whatsapp ?? ""} onChange={(e) => set("whatsapp")(e.target.value)} /></F>
             <F l="Nascimento"><Input type="date" value={f.birth_date ?? ""} onChange={(e) => set("birth_date")(e.target.value)} /></F>
             <F l="Próximo contato"><Input type="datetime-local" value={f.next_contact ?? ""} onChange={(e) => set("next_contact")(e.target.value)} /></F>
-            <F l="Interesse">
-              <Select value={f.interest} onValueChange={set("interest")}><SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{Object.entries(INTERESTS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent></Select>
-            </F>
+            <F l="Plano TIM"><Input value={f.interest ?? ""} onChange={(e) => set("interest")(e.target.value)} /></F>
             <F l="Status">
               <Select value={f.status} onValueChange={set("status")}><SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{Object.entries(LEAD_STATUS).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}</SelectContent></Select>
@@ -96,12 +93,12 @@ function ClientePage() {
           <h2 className="mb-4 font-display text-lg font-bold">Timeline</h2>
           {(timeline ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Sem histórico ainda.</p> : (
             <ol className="relative space-y-4 border-l-2 border-accent pl-5">
-              {timeline!.map((t) => (
+              {(timeline ?? []).map((t) => (
                 <li key={t.id} className="relative">
                   <span className="absolute -left-[29px] grid h-6 w-6 place-items-center rounded-full bg-card text-sm ring-2 ring-accent">{ACTIVITY_TYPES[t.type]?.emoji ?? "•"}</span>
                   <p className="text-xs font-bold text-muted-foreground">{fmtDate(t.created_at, true)}</p>
                   <p className="font-semibold">{ACTIVITY_TYPES[t.type]?.label ?? t.type}{t.points ? <span className="ml-2 text-xs font-bold text-primary">+{t.points} pts</span> : null}</p>
-                  {(t.result || t.notes) && <p className="text-sm text-muted-foreground">{[t.result, t.notes].filter(Boolean).join(" · ")}</p>}
+                  {(t.result || t.notes) && <p className="text-sm text-muted-foreground">{[t.result === "venda_indicacao_followup" ? "Venda por indicação no follow-up" : t.result ? leadStatusLabel(t.result) : null, t.notes].filter(Boolean).join(" · ")}</p>}
                 </li>
               ))}
             </ol>

@@ -1033,6 +1033,20 @@ export type Database = {
         Returns: boolean
       }
       is_manager: { Args: never; Returns: boolean }
+      register_contact: {
+        Args: {
+          _cpf: string
+          _customer: string
+          _kind: string
+          _name: string
+          _origin: string
+          _phone: string
+          _plan: string
+          _seller: string
+          _status: string
+        }
+        Returns: Json
+      }
       seller_total_points: { Args: { _seller: string }; Returns: number }
       team_ranking: {
         Args: { _since: string }
