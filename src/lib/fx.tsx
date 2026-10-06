@@ -24,3 +24,13 @@ export function floatPoints(text: string) {
     host.remove();
   }, 1700);
 }
+
+/** Distinct confirmed referral-sale celebration. */
+export function celebrateReferral(bonus: number) {
+  celebrate();
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  root.render(<div role="status" className="pointer-events-none fixed inset-0 z-[110] grid place-items-center px-5"><div className="animate-pop max-w-sm rounded-lg border-2 border-gold bg-card p-8 text-center text-foreground shadow-glow"><div className="mb-3 text-5xl">🤝🏆</div><p className="font-display text-2xl font-extrabold">VENDA POR INDICAÇÃO!</p><p className="mt-3 font-display text-xl font-bold text-primary">+{bonus} PONTOS DE BÔNUS</p></div></div>);
+  setTimeout(() => { root.unmount(); host.remove(); }, 3200);
+}

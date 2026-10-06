@@ -13,15 +13,16 @@ export const INTERESTS: Record<string, string> = {
 };
 
 export const LEAD_STATUS: Record<string, { label: string; tone: string }> = {
-  novo_lead: { label: "Novo lead", tone: "bg-secondary text-secondary-foreground" },
-  primeiro_contato: { label: "Primeiro contato", tone: "bg-accent text-accent-foreground" },
   interessado: { label: "Interessado", tone: "bg-primary/10 text-primary" },
-  proposta_enviada: { label: "Proposta enviada", tone: "bg-warning/20 text-foreground" },
-  follow_up: { label: "Follow-up", tone: "bg-primary-glow/15 text-primary" },
-  venda_realizada: { label: "Venda realizada", tone: "bg-success/15 text-success" },
-  sem_interesse: { label: "Sem interesse", tone: "bg-muted text-muted-foreground" },
-  perdido: { label: "Perdido", tone: "bg-destructive/10 text-destructive" },
+  sem_interesse: { label: "Não tem interesse", tone: "bg-muted text-muted-foreground" },
+  nao_retornou: { label: "Não retornou contato", tone: "bg-warning/20 text-foreground" },
+  visita_agendada: { label: "Visita agendada", tone: "bg-accent text-accent-foreground" },
+  venda_realizada: { label: "Venda feita", tone: "bg-success/15 text-success" },
 };
+
+export function leadStatusLabel(status: string) {
+  return LEAD_STATUS[status]?.label ?? ({ novo_lead: "Interessado", primeiro_contato: "Interessado", proposta_enviada: "Interessado", follow_up: "Não retornou contato", perdido: "Não tem interesse" } as Record<string, string>)[status] ?? status;
+}
 
 export const ORIGINS: Record<string, { label: string; emoji: string }> = {
   whatsapp: { label: "WhatsApp", emoji: "📱" },

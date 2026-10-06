@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Bar as RBar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useRanking, useTotalPoints } from "@/lib/session";
-import { ACTIVITY_TYPES, activityPct, brl, fmtDate, levelFor, sinceFor, statusFor } from "@/lib/constants";
+import { ACTIVITY_TYPES, fmtDate, levelFor, sinceFor } from "@/lib/constants";
 import { AnimatedNumber, Avatar, Bar, Card, LevelBadge, StatCard } from "@/components/kit";
 
 export function SellerPerformance({ sellerId }: { sellerId: string }) {
@@ -22,9 +22,6 @@ export function SellerPerformance({ sellerId }: { sellerId: string }) {
     days.push({ d: dt.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }), prospeccoes: list.filter((a) => a.type === "prospeccao").length, outras: list.filter((a) => a.type !== "prospeccao").length });
   }
   if (!r) return <div className="h-64 animate-pulse rounded-3xl bg-muted" />;
-  const goalPct = (r.revenue / r.monthly_goal) * 100;
-  const gap = r.daily_prospect_goal - r.today_prospeccoes;
-  const st = statusFor(activityPct(r));
   const conv = r.prospeccoes ? (r.vendas / r.prospeccoes) * 100 : 0;
   const lvl = levelFor(total);
 
@@ -34,7 +31,7 @@ export function SellerPerformance({ sellerId }: { sellerId: string }) {
         <Avatar name={r.name} color={r.avatar_color} size={64} />
         <div className="min-w-0">
           <p className="truncate font-display text-2xl font-extrabold">{r.name}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm"><LevelBadge points={total} light /> <span>{pos}º no ranking</span> <span>{st.emoji} {st.label}</span></div>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm"><LevelBadge points={total} light /> <span>{pos}º no ranking</span></div>
           <Bar value={lvl.pct} tone="gold" className="mt-2" height="h-1.5" />
         </div>
       </Card>
@@ -44,24 +41,7 @@ export function SellerPerformance({ sellerId }: { sellerId: string }) {
         <StatCard label="Vendas (30d)" value={r.vendas} hint={`Conversão ${conv.toFixed(1).replace(".", ",")}%`} />
         <StatCard label="Pós-vendas (30d)" value={r.pos_vendas} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <p className="text-xs font-extrabold tracking-widest text-muted-foreground">ATIVIDADE MÍNIMA DIÁRIA</p>
-          <div className="mt-3 grid grid-cols-3 text-center">
-            <div><p className="font-display text-3xl font-extrabold">{r.daily_prospect_goal}</p><p className="text-xs text-muted-foreground">Meta</p></div>
-            <div><p className="font-display text-3xl font-extrabold text-primary"><AnimatedNumber value={r.today_prospeccoes} /></p><p className="text-xs text-muted-foreground">Realizado</p></div>
-            <div><p className={`font-display text-3xl font-extrabold ${gap > 0 ? "text-destructive" : "text-success"}`}>{gap > 0 ? `-${gap}` : "✓"}</p><p className="text-xs text-muted-foreground">Gap</p></div>
-          </div>
-          <Bar value={(r.today_prospeccoes / r.daily_prospect_goal) * 100} className="mt-3" tone={gap > 0 ? "primary" : "success"} />
-          <p className="mt-2 text-sm font-semibold">{gap > 0 ? `Faltam ${gap} prospecções para atingir a atividade mínima.` : "Atividade mínima atingida hoje! 🎉"}</p>
-        </Card>
-        <Card>
-          <p className="text-xs font-extrabold tracking-widest text-muted-foreground">META DO MÊS</p>
-          <p className="mt-2 font-display text-3xl font-extrabold">{Math.round(goalPct)}%</p>
-          <Bar value={goalPct} className="mt-2" height="h-3" />
-          <p className="mt-2 text-sm text-muted-foreground">{brl(r.revenue)} de {brl(r.monthly_goal)}</p>
-        </Card>
-      </div>
+      <section className="border-y py-4"><p className="text-sm font-bold">Hoje: <AnimatedNumber value={r.today_prospeccoes} /> prospecções</p></section>
       <Card>
         <h3 className="mb-3 font-display font-bold">Últimos 14 dias</h3>
         <div className="h-56">
