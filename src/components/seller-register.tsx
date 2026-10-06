@@ -60,7 +60,7 @@ export function ContactForm({ kind, customerId, onDone }: { kind: Kind; customer
     setBusy(true);
     try {
       const { data: before } = await supabase.rpc("seller_total_points", { _seller: sellerId });
-      const { data, error } = await supabase.rpc("register_contact", { _seller: sellerId, _customer: customerId ?? null, _kind: kind, _origin: origin, _name: name.trim(), _phone: tel, _cpf: doc || null, _plan: plan.trim(), _status: outcome });
+      const { data, error } = await supabase.rpc("register_contact", { _seller: sellerId, _customer: customerId ?? "00000000-0000-0000-0000-000000000000", _kind: kind, _origin: origin, _name: name.trim(), _phone: tel, _cpf: doc, _plan: plan.trim(), _status: outcome });
       if (error) throw error;
       const result = data as { points: number; referral_bonus: number; customer_id: string };
       if (referral && result.referral_bonus > 0) celebrateReferral(result.referral_bonus);

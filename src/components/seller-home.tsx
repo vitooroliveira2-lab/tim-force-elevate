@@ -11,6 +11,7 @@ export function SellerHome() {
   const { data: ranking } = useRanking(sinceFor("mes"));
   const { data: total = 0 } = useTotalPoints(sid);
   const { data: counts } = useTodayCounts(sid);
+  const pos = ranking ? ranking.findIndex((r) => r.seller_id === sid) + 1 : 0;
   return (
     <div className="mx-auto max-w-3xl space-y-6 animate-rise">
       <header className="flex flex-wrap items-end justify-between gap-2">
