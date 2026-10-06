@@ -49,7 +49,7 @@ function ChallengeCard({ c, mySeller }: { c: { id: string; name: string; descrip
         </div>
         <span className="shrink-0 rounded-xl bg-gold px-3 py-1.5 text-center text-xs font-extrabold">PRÊMIO<br />+{c.reward_points}</span>
       </div>
-      <p className="mt-2 text-xs font-semibold text-muted-foreground">Objetivo: {ACTIVITY_TYPES[c.metric]?.label ?? c.metric}{c.target ? ` · meta ${c.target}` : ""}</p>
+      <p className="mt-2 text-xs font-semibold text-muted-foreground">Objetivo: {ACTIVITY_TYPES[c.metric]?.label ?? c.metric}{c.target ? ` · quantidade ${c.target}` : ""}</p>
       <ul className="mt-4 space-y-3">
         {(data ?? []).map((d, i) => (
           <li key={d.seller_id} className={d.seller_id === mySeller ? "rounded-xl bg-accent p-2" : "p-2"}>
@@ -99,7 +99,7 @@ function CreateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
               <SelectContent>{Object.entries(ACTIVITY_TYPES).map(([k, v]) => <SelectItem key={k} value={k}>{v.emoji} {v.label}</SelectItem>)}</SelectContent></Select>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div><Label>Meta</Label><Input value={f.target} onChange={(e) => set("target")(e.target.value)} inputMode="numeric" /></div>
+            <div><Label>Quantidade</Label><Input value={f.target} onChange={(e) => set("target")(e.target.value)} inputMode="numeric" /></div>
             <div><Label>Pontuação</Label><Input value={f.reward_points} onChange={(e) => set("reward_points")(e.target.value)} inputMode="numeric" /></div>
           </div>
           <p className="text-xs text-muted-foreground">Equipe participante: todos os vendedores ativos da loja.</p>

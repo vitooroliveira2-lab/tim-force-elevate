@@ -63,11 +63,12 @@ export function ContactForm({ kind, customerId, onDone }: { kind: Kind; customer
       const { data, error } = await supabase.rpc("register_contact", { _seller: sellerId, _customer: customerId ?? "00000000-0000-0000-0000-000000000000", _kind: kind, _origin: origin, _name: name.trim(), _phone: tel, _cpf: doc, _plan: plan.trim(), _status: outcome });
       if (error) throw error;
       const result = data as { points: number; referral_bonus: number; customer_id: string };
+      onDone();
       if (referral && result.referral_bonus > 0) celebrateReferral(result.referral_bonus);
       else { if (outcome === "venda_realizada") celebrate(); floatPoints(`+${result.points} PONTOS 🚀`); }
       if (levelFor(Number(before ?? 0)).level.name !== levelFor(Number(before ?? 0) + result.points).level.name) toast.success(`LEVEL UP! ${levelFor(Number(before ?? 0) + result.points).level.name}`);
       toast.success(referral && result.referral_bonus > 0 ? `Venda por indicação! +${result.referral_bonus} pts de bônus` : outcomes.find((o) => o.value === outcome)?.response ?? "Registro salvo");
-      await qc.invalidateQueries(); onDone();
+      void qc.invalidateQueries();
     } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível salvar o registro"); }
     finally { setBusy(false); }
   }
