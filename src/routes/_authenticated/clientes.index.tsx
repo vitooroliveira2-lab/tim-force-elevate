@@ -6,12 +6,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { Avatar, Card, Empty, PageHeader } from "@/components/kit";
 import { Input } from "@/components/ui/input";
 import { useActions } from "@/components/actions";
-import { INTERESTS, LEAD_STATUS, fmtDate } from "@/lib/constants";
+import { INTERESTS, LEAD_STATUS, fmtDate, leadStatusLabel } from "@/lib/constants";
 import { useMe } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/clientes/")({
-  head: () => ({ meta: [{ title: "Clientes — TIM FORCE" }, { name: "description", content: "CRM simplificado com histórico de cada cliente." }] }),
+  head: () => ({ meta: [{ title: "Clientes — TIM FORCE" }, { name: "description", content: "CRM simplificado com histórico de cada cliente." }, { property: "og:title", content: "Clientes — TIM FORCE" }, { property: "og:description", content: "CRM simplificado com histórico de cada cliente." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ClientesPage,
 });
 
@@ -40,10 +40,10 @@ function ClientesPage() {
                 <Avatar name={c.name} color={c.sellers?.avatar_color} size={42} />
                 <div className="min-w-0">
                   <p className="truncate font-bold">{c.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{INTERESTS[c.interest ?? ""] ?? "—"} · {c.city ?? "—"} · últ. {fmtDate(c.last_contact)}</p>
+                  <p className="truncate text-xs text-muted-foreground">{INTERESTS[c.interest ?? ""] ?? c.interest ?? "—"} · {c.city ?? "—"} · últ. {fmtDate(c.last_contact)}</p>
                   {me?.isManager && <p className="text-[11px] font-semibold text-primary">{c.sellers?.name}</p>}
                 </div>
-                <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", LEAD_STATUS[c.status]?.tone)}>{LEAD_STATUS[c.status]?.label ?? c.status}</span>
+                <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", LEAD_STATUS[c.status]?.tone)}>{leadStatusLabel(c.status)}</span>
               </Card>
             </Link>
           ))}

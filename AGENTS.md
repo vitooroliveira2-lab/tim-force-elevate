@@ -11,7 +11,7 @@
 
 ## Architecture rules
 - Business data access uses the browser Supabase client with RLS; multi-row contact registration uses the security-invoker register_contact RPC. Why: keeps role/store permissions and atomic saves in the database.
-- Points are awarded only by the `award_points` trigger on `activities` using `scoring_rules`; the client never writes `points`. Why: prevents point tampering.
+- Ordinary activity points are awarded only by the `award_points` trigger on `activities` using `scoring_rules`; the client never writes `points`. Why: prevents point tampering.
 - Referral-sale bonuses are awarded by an activities trigger using the indication scoring rule after verifying follow-up and sale rows. Why: bonus amounts remain server-controlled and configurable.
 - All lead, quick-contact, follow-up and after-sale entry points share ContactForm. Why: fields, validation and outcomes stay consistent.
 - Cross-seller aggregates (ranking, challenge progress) go through security-definer RPCs (`team_ranking`, `challenge_progress`). Why: sellers can't read other sellers' raw rows.

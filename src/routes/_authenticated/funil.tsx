@@ -3,20 +3,20 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, PageHeader } from "@/components/kit";
-import { LEAD_STATUS, brl } from "@/lib/constants";
+import { LEAD_STATUS, brl, leadStatusLabel } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/funil")({
-  head: () => ({ meta: [{ title: "Funil de vendas — TIM FORCE" }, { name: "description", content: "Da prospecção à venda: quantidade e valor por etapa." }] }),
+  head: () => ({ meta: [{ title: "Funil de vendas — TIM FORCE" }, { name: "description", content: "Da prospecção à venda: quantidade e valor por etapa." }, { property: "og:title", content: "Funil de vendas — TIM FORCE" }, { property: "og:description", content: "Da prospecção à venda: quantidade e valor por etapa." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: FunilPage,
 });
 
 const STAGES = [
-  { key: "prosp", label: "PROSPECÇÕES", statuses: Object.keys(LEAD_STATUS) },
+  { key: "prosp", label: "PROSPECÇÕES", statuses: [...Object.keys(LEAD_STATUS), "novo_lead", "primeiro_contato", "proposta_enviada", "follow_up", "perdido"] },
   { key: "cont", label: "CONTATADOS", statuses: ["primeiro_contato", "interessado", "proposta_enviada", "follow_up", "venda_realizada", "sem_interesse", "perdido"] },
-  { key: "int", label: "INTERESSADOS", statuses: ["interessado", "proposta_enviada", "follow_up", "venda_realizada"] },
+  { key: "int", label: "INTERESSADOS", statuses: ["visita_agendada", "interessado", "proposta_enviada", "follow_up", "venda_realizada"] },
   { key: "prop", label: "PROPOSTAS", statuses: ["proposta_enviada", "follow_up", "venda_realizada"] },
-  { key: "neg", label: "NEGOCIAÇÃO", statuses: ["follow_up", "venda_realizada"] },
+  { key: "neg", label: "VISITAS AGENDADAS", statuses: ["visita_agendada", "follow_up", "venda_realizada"] },
   { key: "venda", label: "VENDAS", statuses: ["venda_realizada"] },
 ];
 
@@ -60,7 +60,7 @@ function FunilPage() {
             {active.list.map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-2 py-2 text-sm">
                 {l.customer_id ? <Link to="/clientes/$id" params={{ id: l.customer_id }} className="truncate font-semibold hover:text-primary">{l.customers?.name}</Link> : <span>—</span>}
-                <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold", LEAD_STATUS[l.status]?.tone)}>{LEAD_STATUS[l.status]?.label}</span>
+                <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold", LEAD_STATUS[l.status]?.tone)}>{leadStatusLabel(l.status)}</span>
                 <span className="shrink-0 text-xs font-bold">{brl(Number(l.value))}</span>
               </li>
             ))}

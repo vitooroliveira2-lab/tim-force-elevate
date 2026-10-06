@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LEAD_STATUS, ORIGINS, brl, sinceFor } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/relatorios")({
-  head: () => ({ meta: [{ title: "Relatórios — TIM FORCE" }, { name: "description", content: "Produtividade, conversão, follow-up, pós-venda e vendas." }] }),
+  head: () => ({ meta: [{ title: "Relatórios — TIM FORCE" }, { name: "description", content: "Produtividade, conversão, follow-up, pós-venda e vendas." }, { property: "og:title", content: "Relatórios — TIM FORCE" }, { property: "og:description", content: "Produtividade, conversão, follow-up, pós-venda e vendas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: RelatoriosPage,
 });
 

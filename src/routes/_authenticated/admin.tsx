@@ -14,7 +14,7 @@ import { ACTIVITY_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Administração — TIM FORCE" }, { name: "description", content: "Loja, vendedores, pontuação e missões." }] }),
+  head: () => ({ meta: [{ title: "Administração — TIM FORCE" }, { name: "description", content: "Loja, vendedores, pontuação e missões." }, { property: "og:title", content: "Administração — TIM FORCE" }, { property: "og:description", content: "Loja, vendedores, pontuação e missões." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminPage,
 });
 

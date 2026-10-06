@@ -13,7 +13,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Entrar — TIM FORCE" },
-      { name: "description", content: "Escolha seu nome e entre no TIM FORCE." },
+      { name: "description", content: "Escolha seu nome e entre no TIM FORCE." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Entrar — TIM FORCE" },
       { property: "og:description", content: "Acesse sua força de vendas gamificada." },
     ],

@@ -15,7 +15,7 @@ import { ACTIVITY_TYPES, fmtDate } from "@/lib/constants";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/desafios")({
-  head: () => ({ meta: [{ title: "Desafios — TIM FORCE" }, { name: "description", content: "Desafios da equipe com prêmios em pontos." }] }),
+  head: () => ({ meta: [{ title: "Desafios — TIM FORCE" }, { name: "description", content: "Desafios da equipe com prêmios em pontos." }, { property: "og:title", content: "Desafios — TIM FORCE" }, { property: "og:description", content: "Desafios da equipe com prêmios em pontos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: DesafiosPage,
 });
 

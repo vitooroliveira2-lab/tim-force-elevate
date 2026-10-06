@@ -9,7 +9,7 @@ import { fmtDate, sinceFor } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/alertas")({
-  head: () => ({ meta: [{ title: "Alertas — TIM FORCE" }, { name: "description", content: "Central de notificações da equipe." }] }),
+  head: () => ({ meta: [{ title: "Alertas — TIM FORCE" }, { name: "description", content: "Central de notificações da equipe." }, { property: "og:title", content: "Alertas — TIM FORCE" }, { property: "og:description", content: "Central de notificações da equipe." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AlertasPage,
 });
 
