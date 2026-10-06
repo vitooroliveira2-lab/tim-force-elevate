@@ -1,4 +1,4 @@
-- [ ] Remove goal displays and settings; keep customizable missions.
-- [ ] Unify simplified lead and follow-up forms across entry points.
-- [ ] Award configurable referral-sale bonus securely and show special animation.
-- [ ] Verify seller registration, referral bonus and admin mission editing.
+- [x] Remove goal displays and settings; keep customizable missions.
+- [x] Unify simplified lead and follow-up forms across entry points.
+- [x] Award configurable referral-sale bonus securely and show special animation.
+- [x] Verify seller registration, referral bonus and admin mission editing.
