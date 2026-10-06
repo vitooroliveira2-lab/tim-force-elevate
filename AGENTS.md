@@ -17,3 +17,4 @@
 - All app screens live under `src/routes/_authenticated/` wrapped by `AppShell`; quick-action dialogs come from `ActionsProvider` (`useActions`). Why: one place for nav and activity logging.
 - Mission periods are stored on `missions.frequency` and progress is counted from seller activities in calendar day/week/month windows. Why: keeps progress aligned with the mission's displayed period.
 - Customer CPF is optional and stored only on RLS-protected `customers` rows, never on activity logs. Why: keep sensitive identity data scoped to the customer's owner.
+- Entry is a name picker: `quickLogin` server fn signs in fixed per-person accounts (passwords derived from QUICK_LOGIN_SECRET; admin gated by ADMIN_PIN, timing-safe). Why: no typing for sellers while keeping RLS sessions.

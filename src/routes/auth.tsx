@@ -1,16 +1,19 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
+import { Lock, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { quickLogin, QUICK_USERS } from "@/lib/quick-login.functions";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Entrar — TIM FORCE" },
-      { name: "description", content: "Acesse o TIM FORCE e acompanhe sua prospecção, metas e ranking." },
+      { name: "description", content: "Escolha seu nome e entre no TIM FORCE." },
       { property: "og:title", content: "Entrar — TIM FORCE" },
       { property: "og:description", content: "Acesse sua força de vendas gamificada." },
     ],
@@ -20,55 +23,55 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
+  const qc = useQueryClient();
+  const login = useServerFn(quickLogin);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [askPin, setAskPin] = useState(false);
+  const [pin, setPin] = useState("");
 
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => data.user && navigate({ to: "/inicio" }));
-  }, [navigate]);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    if (mode === "in") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      setBusy(false);
-      if (error) return toast.error("E-mail ou senha inválidos");
+  async function enter(key: "douglas" | "felipe" | "thomas" | "thayna" | "vitor", p?: string) {
+    setBusy(key);
+    try {
+      await supabase.auth.signOut();
+      qc.clear();
+      const r = await login({ data: { key, pin: p } });
+      if (!r.ok) return void toast.error(r.error);
+      await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token });
       navigate({ to: "/inicio" });
-    } else {
-      const { data, error } = await supabase.auth.signUp({
-        email, password, options: { emailRedirectTo: window.location.origin + "/inicio", data: { full_name: name } },
-      });
-      setBusy(false);
-      if (error) return toast.error(error.message);
-      if (data.session) navigate({ to: "/inicio" });
-       else { toast.success("Conta criada! Entre com seu e-mail e senha."); setMode("in"); }
+    } catch {
+      toast.error("Não foi possível entrar");
+    } finally {
+      setBusy(null);
     }
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center px-6 py-12">
-        <form onSubmit={submit} className="w-full max-w-sm space-y-5 animate-rise">
-          <div className="mb-8 flex items-center justify-center gap-2">
-            <img src="/tim-logo.png" alt="TIM" className="h-9" /><span className="font-display text-3xl font-extrabold">FORCE</span>
-          </div>
-          <div>
-            <h1 className="font-display text-3xl font-extrabold">{mode === "in" ? "Entrar" : "Criar conta"}</h1>
-            {mode === "up" && <p className="mt-1 text-sm text-muted-foreground">O primeiro cadastro vira gerente da loja demo; os seguintes entram como vendedores.</p>}
-          </div>
-          {mode === "up" && (
-            <div className="space-y-1.5"><Label>Seu nome</Label><Input value={name} onChange={(e) => setName(e.target.value)} required /></div>
+      <div className="w-full max-w-sm space-y-5 animate-rise">
+        <div className="mb-6 flex items-center justify-center gap-2">
+          <img src="/tim-logo.png" alt="TIM" className="h-9" /><span className="font-display text-3xl font-extrabold">FORCE</span>
+        </div>
+        <h1 className="text-center font-display text-2xl font-extrabold">Quem é você?</h1>
+        <div className="space-y-2">
+          {QUICK_USERS.map((u) => (
+            <button key={u.key} disabled={!!busy} onClick={() => enter(u.key)}
+              className="flex w-full items-center justify-between rounded-2xl border bg-card px-5 py-4 text-left text-lg font-bold shadow-card transition-all active:scale-[0.98] hover:border-primary disabled:opacity-60">
+              {busy === u.key ? "Entrando..." : u.label}
+              <ChevronRight className="h-5 w-5 text-primary" />
+            </button>
+          ))}
+          <button disabled={!!busy} onClick={() => setAskPin((v) => !v)}
+            className="flex w-full items-center justify-between rounded-2xl bg-sidebar px-5 py-4 text-left text-lg font-bold text-sidebar-foreground shadow-card transition-all active:scale-[0.98]">
+            Vitor <span className="flex items-center gap-1 text-xs font-semibold opacity-70"><Lock className="h-4 w-4" /> Administração</span>
+          </button>
+          {askPin && (
+            <form onSubmit={(e) => { e.preventDefault(); enter("vitor", pin); }} className="flex gap-2 pt-1">
+              <Input type="password" inputMode="numeric" autoFocus placeholder="Senha" value={pin} onChange={(e) => setPin(e.target.value)} className="h-12" />
+              <Button disabled={!!busy || !pin} className="h-12 px-5 font-bold">{busy === "vitor" ? "..." : "Entrar"}</Button>
+            </form>
           )}
-          <div className="space-y-1.5"><Label>E-mail</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
-          <div className="space-y-1.5"><Label>Senha</Label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} /></div>
-          <Button disabled={busy} className="h-12 w-full rounded-xl text-base font-bold shadow-glow">{mode === "in" ? "Entrar" : "Criar conta"}</Button>
-          <Button type="button" variant="ghost" onClick={() => setMode(mode === "in" ? "up" : "in")} className="w-full text-sm font-semibold text-primary">
-            {mode === "in" ? "Não tem conta? Cadastre-se" : "Já tenho conta"}
-          </Button>
-        </form>
+        </div>
+      </div>
     </div>
   );
 }
